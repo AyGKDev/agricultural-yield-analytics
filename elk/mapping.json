@@ -1,0 +1,19 @@
+{
+  "mappings": {
+    "properties": {
+      "Region": { "type": "keyword" },
+      "Soil_Type": { "type": "keyword" },
+      "Crop": { "type": "keyword" },
+      "Rainfall_mm": { "type": "float" },
+      "Temperature_Celsius": { "type": "float" },
+      "Fertilizer_Used": { "type": "keyword" },
+      "Irrigation_Used": { "type": "keyword" },
+      "Weather_Condition": { "type": "keyword" },
+      "Days_to_Harvest": { "type": "integer" },
+      "Yield_tons_per_hectare": { "type": "float" },
+      "record_id": { "type": "keyword" },
+      "observation_date": { "type": "date", "format": "strict_date" },
+      "@timestamp": { "type": "date" }
+    }
+  }
+}
