@@ -17,6 +17,15 @@ def csv_rows(directory):
 
 
 def main(work):
+    event_files = sorted((work / "data/events").glob("events-*.json"))
+    modification_times = [file.stat().st_mtime_ns for file in event_files]
+    assert len(modification_times) == 4
+    assert all(second - first == 1_000_000_000
+               for first, second in zip(modification_times, modification_times[1:]))
+    assert modification_times == [
+        (work / "replay/events" / file.name).stat().st_mtime_ns for file in event_files
+    ]
+
     quality = {row["quality"]: int(row["count"]) for row in csv_rows(work / "batch/quality")}
     assert quality == {"valid": 380, "invalid_yield": 11, "unknown_soil": 9}
     for directory in ("yield_by_crop", "yield_by_month", "yield_by_practice"):

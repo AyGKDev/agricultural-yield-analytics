@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import os
 import random
 from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
@@ -88,8 +89,10 @@ def write_events(root, rows, count, batch_size):
     start = datetime(2024, 7, 1, tzinfo=UTC)
     previous_clean = None
     for offset in range(0, count, batch_size):
-        target = root / f"events-{offset // batch_size:04d}.json"
-        with target.with_suffix(".tmp").open("w", encoding="utf-8") as file:
+        batch_number = offset // batch_size
+        target = root / f"events-{batch_number:04d}.json"
+        temporary = target.with_suffix(".tmp")
+        with temporary.open("w", encoding="utf-8") as file:
             for index in range(offset, min(count, offset + batch_size)):
                 region, soil, crop, rain, temp, *_, value, _, _ = eligible[index % len(eligible)]
                 event = {
@@ -109,7 +112,10 @@ def write_events(root, rows, count, batch_size):
                 else:
                     previous_clean = event
                 file.write(json.dumps(event, separators=(",", ":")) + "\n")
-        target.with_suffix(".tmp").rename(target)
+        # Spark orders file replay by mtime, whose millisecond precision can tie.
+        replay_time = int(start.timestamp()) + batch_number
+        os.utime(temporary, (replay_time, replay_time))
+        temporary.rename(target)
 
 
 def main():
